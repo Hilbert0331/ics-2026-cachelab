@@ -58,8 +58,51 @@ static void usage(const char *prog)
  */
 static void access_cache(uint64_t addr)
 {
-    (void)addr;
-    (void)tick;
+    uint64_t set_index=0;
+    uint64_t tag=0;
+    line_t *set;
+    line_t *victim;
+    uint64_t oldest=UINT64_MAX;
+    int invalid=-1;
+    int i;
+
+    if(s>0)
+        set_index=(addr>>b)&(((uint64_t)1<<s)-1);
+    if(s+b<64)
+        tag=addr>>(s+b);
+    set=cache+(size_t)set_index*(size_t)E;
+    victim=set;
+    tick++;
+
+    for(i=0;i<E;i++){
+        if(set[i].valid&&set[i].tag==tag){
+            hits++;
+            set[i].last_used=tick;
+            if(verbose)
+                printf(" hit");
+            return;
+        }
+        if(!set[i].valid){
+            if(invalid<0)
+                invalid=i;
+        }else if(set[i].last_used<oldest){
+            oldest=set[i].last_used;
+            victim=set+i;
+        }
+    }
+    if(invalid>=0)
+        victim=set+invalid;
+
+    misses++;
+    if(victim->valid){
+        evictions++;
+        if(verbose)
+            printf(" miss eviction");
+    }else if(verbose)
+        printf(" miss");
+    victim->valid=1;
+    victim->tag=tag;
+    victim->last_used=tick;
 }
 
 /* replay - run every data access in the trace through the cache */

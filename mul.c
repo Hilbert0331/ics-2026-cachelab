@@ -22,6 +22,99 @@ int is_mul(int M, int N, int A[N][M], int B[M][N], int C[N][N]);
 char mul_submit_desc[] = "Multiply submission";
 void mul_submit(int M, int N, int A[N][M], int B[M][N], int C[N][N])
 {
+    int i,j,k;
+    int c0,c1,c2,c3,c4,c5,c6,c7,c8,c9,c10,c11;
+    int b0,b1,b2,b3;
+
+    if(M==32&&N==32){
+        for(i=0;i<30;i+=3){
+            for(j=0;j<32;j+=4){
+                c0=0;
+                c1=0;
+                c2=0;
+                c3=0;
+                c4=0;
+                c5=0;
+                c6=0;
+                c7=0;
+                c8=0;
+                c9=0;
+                c10=0;
+                c11=0;
+                for(k=0;k<32;k++){
+                    b0=B[k][j];
+                    b1=B[k][j+1];
+                    b2=B[k][j+2];
+                    b3=B[k][j+3];
+                    c0+=A[i][k]*b0;
+                    c1+=A[i][k]*b1;
+                    c2+=A[i][k]*b2;
+                    c3+=A[i][k]*b3;
+                    c4+=A[i+1][k]*b0;
+                    c5+=A[i+1][k]*b1;
+                    c6+=A[i+1][k]*b2;
+                    c7+=A[i+1][k]*b3;
+                    c8+=A[i+2][k]*b0;
+                    c9+=A[i+2][k]*b1;
+                    c10+=A[i+2][k]*b2;
+                    c11+=A[i+2][k]*b3;
+                }
+                C[i][j]=c0;
+                C[i][j+1]=c1;
+                C[i][j+2]=c2;
+                C[i][j+3]=c3;
+                C[i+1][j]=c4;
+                C[i+1][j+1]=c5;
+                C[i+1][j+2]=c6;
+                C[i+1][j+3]=c7;
+                C[i+2][j]=c8;
+                C[i+2][j+1]=c9;
+                C[i+2][j+2]=c10;
+                C[i+2][j+3]=c11;
+            }
+        }
+        for(j=0;j<32;j+=4){
+            c0=0;
+            c1=0;
+            c2=0;
+            c3=0;
+            c4=0;
+            c5=0;
+            c6=0;
+            c7=0;
+            for(k=0;k<32;k++){
+                b0=B[k][j];
+                b1=B[k][j+1];
+                b2=B[k][j+2];
+                b3=B[k][j+3];
+                c0+=A[30][k]*b0;
+                c1+=A[30][k]*b1;
+                c2+=A[30][k]*b2;
+                c3+=A[30][k]*b3;
+                c4+=A[31][k]*b0;
+                c5+=A[31][k]*b1;
+                c6+=A[31][k]*b2;
+                c7+=A[31][k]*b3;
+            }
+            C[30][j]=c0;
+            C[30][j+1]=c1;
+            C[30][j+2]=c2;
+            C[30][j+3]=c3;
+            C[31][j]=c4;
+            C[31][j+1]=c5;
+            C[31][j+2]=c6;
+            C[31][j+3]=c7;
+        }
+    }else{
+        for(i=0;i<N;i++){
+            for(j=0;j<N;j++){
+                c0=0;
+                for(k=0;k<M;k++)
+                    c0+=A[i][k]*B[k][j];
+                C[i][j]=c0;
+            }
+        }
+    }
 }
 
 /*
